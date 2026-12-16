@@ -314,7 +314,7 @@ menu = st.session_state.menu
 if menu == "Dashboard Overview":
     st.markdown("### Machine Learning")
     st.caption(
-        "Visualisasi performa klasterisasi K-Means, proyeksi PCA 2D, dan karakteristik tiap kelompok."
+        "Visualisasi performa klasterisasi."
     )
 
     k1, k2, k3, k4 = st.columns(4)
