@@ -12,100 +12,66 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+PALETTE = ["#3874ff", "#ff6b00", "#25b003", "#e5780b", "#854fff"]
+
 st.markdown(
     """
     <style>
-    .stApp {
-        background-color: #0f111a;
-        color: #e3e6ed;
-    }
+    .stApp { background-color: #0f111a; color: #e3e6ed; }
     [data-testid="stSidebar"] {
         background-color: #141824;
         border-right: 1px solid #222834;
     }
-    [data-testid="stSidebar"] .block-container {
-        padding-top: 1.5rem;
-    }
-    .phoenix-brand {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #ffffff;
-        letter-spacing: 0.3px;
-        margin-bottom: 0.15rem;
-    }
-    .phoenix-brand span {
-        color: #ff6b00;
-    }
-    .phoenix-sub {
-        font-size: 0.75rem;
-        color: #8a94ad;
-        margin-bottom: 1.2rem;
-    }
-    .nav-section-label {
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: #6e7891;
-        margin-top: 1rem;
-        margin-bottom: 0.4rem;
+    .brand-title { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .brand-title span { color: #ff6b00; }
+    .brand-sub { font-size: 0.78rem; color: #8a94ad; margin-bottom: 1rem; }
+    .nav-label {
+        font-size: 0.7rem; font-weight: 700; color: #6e7891;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        margin: 1rem 0 0.4rem 0;
     }
     .kpi-card {
-        background-color: #141824;
-        border: 1px solid #222834;
-        border-radius: 10px;
-        padding: 1rem 1.2rem;
-        margin-bottom: 0.8rem;
+        background-color: #141824; border: 1px solid #222834;
+        border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 0.8rem;
     }
-    .kpi-title {
-        font-size: 0.78rem;
-        color: #8a94ad;
-        font-weight: 600;
-        margin-bottom: 0.35rem;
-    }
-    .kpi-value {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #ffffff;
-        line-height: 1.2;
-    }
+    .kpi-title { font-size: 0.76rem; color: #8a94ad; font-weight: 600; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #fff; margin: 0.25rem 0; }
     .kpi-badge {
-        display: inline-block;
-        margin-top: 0.45rem;
-        padding: 2px 8px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        border-radius: 6px;
-        background-color: rgba(56, 116, 255, 0.16);
-        color: #6090ff;
+        display: inline-block; padding: 2px 8px; font-size: 0.72rem;
+        font-weight: 600; border-radius: 6px;
+        background: rgba(56, 116, 255, 0.16); color: #6090ff;
     }
-    .kpi-badge.green {
-        background-color: rgba(37, 176, 3, 0.16);
-        color: #4cd964;
-    }
-    .kpi-badge.orange {
-        background-color: rgba(255, 107, 0, 0.16);
-        color: #ff8c38;
-    }
-    .card-header {
-        font-size: 1rem;
-        font-weight: 700;
-        color: #ffffff;
-        margin-bottom: 0.1rem;
-    }
-    .card-subtitle {
-        font-size: 0.78rem;
-        color: #8a94ad;
-        margin-bottom: 0.6rem;
-    }
-    .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-    }
+    .kpi-badge.green { background: rgba(37, 176, 3, 0.16); color: #4cd964; }
+    .kpi-badge.orange { background: rgba(255, 107, 0, 0.16); color: #ff8c38; }
+    .card-title { font-size: 1rem; font-weight: 700; color: #fff; }
+    .card-sub { font-size: 0.78rem; color: #8a94ad; margin-bottom: 0.5rem; }
+    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def render_kpi(title, value, badge, color=""):
+    st.markdown(
+        f'<div class="kpi-card">'
+        f'<div class="kpi-title">{title}</div>'
+        f'<div class="kpi-value">{value}</div>'
+        f'<span class="kpi-badge {color}">{badge}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def style_fig(fig, show_legend=True):
+    fig.update_layout(
+        margin=dict(l=10, r=10, t=15, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=show_legend,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return fig
 
 
 @st.cache_data
@@ -124,93 +90,62 @@ kmeans = art["kmeans"]
 pca = art["pca"]
 
 with st.sidebar:
-    st.markdown('<div class="phoenix-brand">phoenix<span>ML</span></div>', unsafe_allow_html=True)
-    st.markdown('<div class="phoenix-sub">Burnout Clustering Analytics</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand-title">phoenix<span>ML</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand-sub">Burnout Clustering Analytics</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="nav-section-label">Menu Dashboard</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nav-label">Menu Dashboard</div>', unsafe_allow_html=True)
     menu = st.radio(
-        "Navigasi",
+        "Menu",
         ["Dashboard Overview", "Analisis Fitur & Profil", "Data Hasil Klaster"],
         label_visibility="collapsed",
     )
 
-    st.markdown('<div class="nav-section-label">Filter Kluster</div>', unsafe_allow_html=True)
-    all_clusters = sorted(df["Cluster"].unique().tolist())
-    selected_clusters = st.multiselect(
-        "Pilih Kluster",
-        options=all_clusters,
-        default=all_clusters,
+    st.markdown('<div class="nav-label">Filter Kluster</div>', unsafe_allow_html=True)
+    clusters = sorted(df["Cluster"].unique().tolist())
+    selected = st.multiselect(
+        "Kluster",
+        options=clusters,
+        default=clusters,
         format_func=lambda x: f"Kluster {x}",
         label_visibility="collapsed",
     )
 
-    st.markdown('<div class="nav-section-label">Ringkasan Model</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nav-label">Ringkasan Model</div>', unsafe_allow_html=True)
     st.caption(f"Algoritma: K-Means (k = {kmeans.n_clusters})")
     st.caption(f"Fitur Numerik: {len(art['num_cols'])} kolom")
     st.caption(f"Fitur Kategorikal: {len(art['cat_cols'])} kolom")
 
-df_filtered = df[df["Cluster"].isin(selected_clusters)] if selected_clusters else df
+if not selected:
+    st.warning("Pilih minimal satu kluster pada filter di sidebar.")
+    st.stop()
+
+df_f = df[df["Cluster"].isin(selected)]
 
 if menu == "Dashboard Overview":
     st.markdown("### Burnout Clustering Dashboard")
     st.caption("Visualisasi performa klasterisasi K-Means, proyeksi PCA 2D, dan karakteristik tiap kelompok.")
 
-    total_filtered = f"{len(df_filtered):,}"
-    total_all = f"{len(df):,}"
-    k_val = f"{kmeans.n_clusters} Kluster"
-    sil_val = f"{art['sil_score']:.4f}"
-    db_val = f"{art['db_score']:.4f}"
-    pc1_var = f"{art['var_ratio'][0]:.1f}"
-    pc2_var = f"{art['var_ratio'][1]:.1f}"
-
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        st.markdown(
-            f'<div class="kpi-card">'
-            f'<div class="kpi-title">TOTAL DATA TERFILTER</div>'
-            f'<div class="kpi-value">{total_filtered}</div>'
-            f'<span class="kpi-badge">Dari {total_all} total sampel</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_kpi("TOTAL DATA TERFILTER", f"{len(df_f):,}", f"Dari {len(df):,} total sampel")
     with k2:
-        st.markdown(
-            f'<div class="kpi-card">'
-            f'<div class="kpi-title">JUMLAH KLASTER (K)</div>'
-            f'<div class="kpi-value">{k_val}</div>'
-            f'<span class="kpi-badge green">K-Means Clustering</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_kpi("JUMLAH KLASTER (K)", f"{kmeans.n_clusters} Kluster", "K-Means Clustering", "green")
     with k3:
-        st.markdown(
-            f'<div class="kpi-card">'
-            f'<div class="kpi-title">SILHOUETTE SCORE</div>'
-            f'<div class="kpi-value">{sil_val}</div>'
-            f'<span class="kpi-badge orange">Metrik Separasi Kluster</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_kpi("SILHOUETTE SCORE", f"{art['sil_score']:.4f}", "Metrik Separasi Kluster", "orange")
     with k4:
-        st.markdown(
-            f'<div class="kpi-card">'
-            f'<div class="kpi-title">DAVIES-BOULDIN INDEX</div>'
-            f'<div class="kpi-value">{db_val}</div>'
-            f'<span class="kpi-badge">Semakin rendah semakin baik</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        render_kpi("DAVIES-BOULDIN INDEX", f"{art['db_score']:.4f}", "Semakin rendah semakin baik")
 
-    col_left, col_right = st.columns([1.65, 1])
+    col_l, col_r = st.columns([1.65, 1])
 
-    with col_left:
+    with col_l:
         with st.container(border=True):
-            st.markdown('<div class="card-header">Peta Sebaran Kluster (Proyeksi PCA 2D)</div>', unsafe_allow_html=True)
+            pc1, pc2 = art["var_ratio"][0], art["var_ratio"][1]
+            st.markdown('<div class="card-title">Peta Sebaran Kluster (PCA 2D)</div>', unsafe_allow_html=True)
             st.markdown(
-                f'<div class="card-subtitle">PC1 ({pc1_var}% variance) vs PC2 ({pc2_var}% variance) dengan posisi Centroid</div>',
+                f'<div class="card-sub">PC1 ({pc1:.1f}% variance) vs PC2 ({pc2:.1f}% variance) & Centroid</div>',
                 unsafe_allow_html=True,
             )
-            df_plot = df_filtered.copy()
+            df_plot = df_f.copy()
             df_plot["Kluster"] = "Kluster " + df_plot["Cluster"].astype(str)
             fig_pca = px.scatter(
                 df_plot,
@@ -218,41 +153,116 @@ if menu == "Dashboard Overview":
                 y="PCA2",
                 color="Kluster",
                 hover_data=art["num_cols"][:3],
-                color_discrete_sequence=["#3874ff", "#ff6b00", "#25b003", "#e5780b"],
+                color_discrete_sequence=PALETTE,
                 opacity=0.78,
-                height=360,
+                height=350,
             )
-            centroids_pca = pca.transform(kmeans.cluster_centers_)
+            c_pca = pca.transform(kmeans.cluster_centers_)
             fig_pca.add_trace(
                 go.Scatter(
-                    x=centroids_pca[:, 0],
-                    y=centroids_pca[:, 1],
+                    x=c_pca[:, 0],
+                    y=c_pca[:, 1],
                     mode="markers+text",
-                    marker=dict(color="#ffffff", size=12, symbol="x", line=dict(width=2, color="#0f111a")),
-                    text=[f"C{i}" for i in range(len(centroids_pca))],
+                    marker=dict(color="#fff", size=12, symbol="x", line=dict(width=2, color="#0f111a")),
+                    text=[f"C{i}" for i in range(len(c_pca))],
                     textposition="top center",
                     name="Centroid",
                 )
             )
-            fig_pca.update_layout(
-                margin=dict(l=10, r=10, t=10, b=10),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            )
-            st.plotly_chart(fig_pca, use_container_width=True)
+            st.plotly_chart(style_fig(fig_pca), use_container_width=True)
 
-    with col_right:
+    with col_r:
         with st.container(border=True):
-            st.markdown('<div class="card-header">Proporsi Anggota Kluster</div>', unsafe_allow_html=True)
-            st.markdown('<div class="card-subtitle">Distribusi jumlah data pada masing-masing kluster</div>', unsafe_allow_html=True)
-            counts = df_filtered["Cluster"].value_counts().sort_index().reset_index()
-            counts.columns = ["Cluster", "Jumlah"]
-            counts["Label"] = "Kluster " + counts["Cluster"].astype(str)
-
-            fig_donut = px.pie(
-                counts,
+            st.markdown('<div class="card-title">Proporsi Anggota Kluster</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-sub">Distribusi jumlah data tiap kluster</div>', unsafe_allow_html=True)
+            cnt = df_f["Cluster"].value_counts().sort_index().reset_index()
+            cnt.columns = ["Cluster", "Jumlah"]
+            cnt["Label"] = "Kluster " + cnt["Cluster"].astype(str)
+            fig_pie = px.pie(
+                cnt,
                 values="Jumlah",
                 names="Label",
                 hole=0.58,
-                color_discrete_sequence=["#3874ff", "#ff6b00", "#25b003", "#e
+                color_discrete_sequence=PALETTE,
+                height=350,
+            )
+            fig_pie.update_traces(textposition="inside", textinfo="percent+label")
+            st.plotly_chart(style_fig(fig_pie, show_legend=False), use_container_width=True)
+
+    col_b1, col_b2 = st.columns(2)
+
+    with col_b1:
+        with st.container(border=True):
+            st.markdown('<div class="card-title">Heatmap Rata-Rata Fitur</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-sub">Perbandingan indikator numerik utama antar kluster</div>', unsafe_allow_html=True)
+            prof = df_f.groupby("Cluster")[art["num_cols"]].mean().iloc[:, :10]
+            prof_norm = pd.DataFrame(
+                MinMaxScaler().fit_transform(prof),
+                index=[f"Kluster {i}" for i in prof.index],
+                columns=prof.columns,
+            )
+            fig_heat = px.imshow(prof_norm, color_continuous_scale="YlOrRd", aspect="auto", height=330)
+            fig_heat.update_traces(text=prof.round(1).values, texttemplate="%{text}")
+            fig_heat.update_layout(coloraxis_showscale=False)
+            st.plotly_chart(style_fig(fig_heat, show_legend=False), use_container_width=True)
+
+    with col_b2:
+        with st.container(border=True):
+            st.markdown('<div class="card-title">Komposisi Kategori per Kluster</div>', unsafe_allow_html=True)
+            st.markdown('<div class="card-sub">Proporsi kategori di setiap kluster (%)</div>', unsafe_allow_html=True)
+            cols_cat = art["target_cols"] if art["target_cols"] else art["cat_cols"]
+            kolom = st.selectbox("Pilih Kolom:", options=cols_cat, label_visibility="collapsed")
+            ct = pd.crosstab(df_f["Cluster"], df_f[kolom], normalize="index").reset_index()
+            ct_m = ct.melt(id_vars="Cluster", var_name=kolom, value_name="Proporsi")
+            ct_m["Persentase"] = ct_m["Proporsi"] * 100
+            ct_m["Kluster"] = "Kluster " + ct_m["Cluster"].astype(str)
+            fig_bar = px.bar(
+                ct_m,
+                x="Kluster",
+                y="Persentase",
+                color=kolom,
+                barmode="stack",
+                color_discrete_sequence=PALETTE,
+                height=285,
+            )
+            st.plotly_chart(style_fig(fig_bar), use_container_width=True)
+
+elif menu == "Analisis Fitur & Profil":
+    st.markdown("### Analisis Detail Fitur & Profil Kluster")
+    st.caption("Bandingkan distribusi tiap indikator numerik serta tabel rata-rata lengkap antar kluster.")
+
+    with st.container(border=True):
+        c1, c2 = st.columns(2)
+        fitur = c1.selectbox("Pilih Fitur Numerik:", options=art["num_cols"])
+        tipe = c2.radio("Jenis Grafik:", ["Box Plot", "Violin Plot"], horizontal=True)
+        df_box = df_f.copy()
+        df_box["Kluster"] = "Kluster " + df_box["Cluster"].astype(str)
+
+        if tipe == "Box Plot":
+            fig_d = px.box(df_box, x="Kluster", y=fitur, color="Kluster", color_discrete_sequence=PALETTE, height=370)
+        else:
+            fig_d = px.violin(df_box, x="Kluster", y=fitur, color="Kluster", box=True, color_discrete_sequence=PALETTE, height=370)
+        st.plotly_chart(style_fig(fig_d, show_legend=False), use_container_width=True)
+
+    with st.container(border=True):
+        st.markdown('<div class="card-title">Tabel Rata-Rata Seluruh Fitur Numerik</div>', unsafe_allow_html=True)
+        prof_full = df_f.groupby("Cluster")[art["num_cols"]].mean().round(2)
+        prof_full.index = [f"Kluster {i}" for i in prof_full.index]
+        st.dataframe(prof_full.T, use_container_width=True, height=400)
+
+elif menu == "Data Hasil Klaster":
+    st.markdown("### Dataset Hasil Klasterisasi")
+    st.caption("Tabel data lengkap beserta label kluster hasil model K-Means.")
+
+    with st.container(border=True):
+        res_df = df_f.drop(columns=["PCA1", "PCA2"], errors="ignore")
+        c_info, c_dl = st.columns([3, 1])
+        c_info.write(f"Menampilkan **{len(res_df):,}** baris data.")
+        c_dl.download_button(
+            "Download CSV",
+            data=res_df.to_csv(index=False).encode("utf-8"),
+            file_name="hasil_clustering_filtered.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+        st.dataframe(res_df, use_container_width=True, height=480)
