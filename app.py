@@ -12,23 +12,186 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-PALETTE = ["#3874ff", "#ff6b00", "#25b003", "#e5780b", "#854fff"]
+PALETTE = ["#ff6b00", "#3874ff", "#25b003", "#e5780b", "#854fff"]
 
 if "menu" not in st.session_state:
     st.session_state.menu = "Dashboard Overview"
+
 
 @st.cache_data
 def load_data():
     return pd.read_csv("hasil_clustering.csv")
 
+
 @st.cache_resource
 def load_artifacts():
     return joblib.load("cluster_artifacts.joblib")
+
 
 df = load_data()
 art = load_artifacts()
 kmeans = art["kmeans"]
 pca = art["pca"]
+
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background-color: #0f111a;
+        color: #f1f5f9;
+    }
+    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label,
+    [data-testid="stWidgetLabel"] p {
+        color: #f1f5f9 !important;
+    }
+    [data-testid="stSidebar"] {
+        background-color: #141824;
+        border-right: 1px solid #242b3d;
+    }
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label {
+        color: #f1f5f9 !important;
+    }
+    [data-testid="stSidebar"] button[kind="secondary"] {
+        background-color: #1b2132;
+        color: #f1f5f9;
+        border: 1px solid #242b3d;
+        border-radius: 8px;
+        justify-content: flex-start;
+        font-weight: 500;
+        padding: 0.55rem 0.9rem;
+    }
+    [data-testid="stSidebar"] button[kind="secondary"]:hover {
+        background-color: #252d44;
+        border-color: #ff6b00;
+    }
+    [data-testid="stSidebar"] button[kind="primary"] {
+        background-color: #ff6b00;
+        color: #ffffff;
+        border: 1px solid #ff6b00;
+        border-radius: 8px;
+        justify-content: flex-start;
+        font-weight: 600;
+        padding: 0.55rem 0.9rem;
+    }
+    [data-testid="stDataFrame"] {
+        --gdg-bg-cell: #1a2030;
+        --gdg-bg-cell-medium: #20273a;
+        --gdg-bg-header: #252e44;
+        --gdg-bg-header-has-focus: #2e3954;
+        --gdg-bg-header-hovered: #2e3954;
+        --gdg-text-dark: #f8fafc;
+        --gdg-text-medium: #e2e8f0;
+        --gdg-text-light: #cbd5e1;
+        --gdg-text-header: #ffffff;
+        --gdg-border-color: #2f3a54;
+        --gdg-horizontal-border-color: #2f3a54;
+    }
+    .brand-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .brand-title span {
+        color: #ff6b00;
+    }
+    .brand-sub {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-bottom: 0.8rem;
+    }
+    .nav-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 1rem 0 0.45rem 0;
+    }
+    .kpi-card {
+        background-color: #141824;
+        border: 1px solid #242b3d;
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.8rem;
+    }
+    .kpi-title {
+        font-size: 0.76rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .kpi-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0.25rem 0;
+    }
+    .kpi-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border-radius: 6px;
+        background: rgba(56, 116, 255, 0.16);
+        color: #6090ff;
+    }
+    .kpi-badge.green {
+        background: rgba(37, 176, 3, 0.16);
+        color: #4cd964;
+    }
+    .kpi-badge.orange {
+        background: rgba(255, 107, 0, 0.16);
+        color: #ff8c38;
+    }
+    .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .card-sub {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+    }
+    .block-container {
+        padding-top: 1.4rem;
+        padding-bottom: 2rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def render_kpi(title, value, badge, color=""):
+    st.markdown(
+        f'<div class="kpi-card">'
+        f'<div class="kpi-title">{title}</div>'
+        f'<div class="kpi-value">{value}</div>'
+        f'<span class="kpi-badge {color}">{badge}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def style_fig(fig, show_legend=True):
+    fig.update_layout(
+        margin=dict(l=10, r=10, t=15, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#f1f5f9"),
+        showlegend=show_legend,
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+        ),
+    )
+    fig.update_xaxes(gridcolor="#242b3d", zerolinecolor="#242b3d")
+    fig.update_yaxes(gridcolor="#242b3d", zerolinecolor="#242b3d")
+    return fig
+
 
 with st.sidebar:
     st.markdown(
@@ -39,8 +202,6 @@ with st.sidebar:
         '<div class="brand-sub">Clustering Analytics Dashboard</div>',
         unsafe_allow_html=True,
     )
-
-    dark_mode = st.toggle("Dark Mode", value=False)
 
     st.markdown('<div class="nav-label">Menu Dashboard</div>', unsafe_allow_html=True)
     nav_items = [
@@ -69,204 +230,6 @@ with st.sidebar:
         format_func=lambda x: f"Kluster {x}",
         label_visibility="collapsed",
     )
-
-if dark_mode:
-    bg_app = "#0f111a"
-    bg_side = "#141824"
-    bg_card = "#141824"
-    border_col = "#242b3d"
-    txt_main = "#f1f5f9"
-    txt_sub = "#94a3b8"
-    btn_sec_bg = "#1b2132"
-    btn_sec_hover = "#252d44"
-    grid_col = "#242b3d"
-    centroid_col = "#ffffff"
-    df_css = """
-        --gdg-bg-cell: #181d2c;
-        --gdg-bg-cell-medium: #1e2436;
-        --gdg-bg-header: #22293d;
-        --gdg-bg-header-has-focus: #2a334d;
-        --gdg-bg-header-hovered: #2a334d;
-        --gdg-text-dark: #f8fafc;
-        --gdg-text-medium: #cbd5e1;
-        --gdg-text-light: #94a3b8;
-        --gdg-text-header: #ffffff;
-        --gdg-border-color: #2d364f;
-        --gdg-horizontal-border-color: #2d364f;
-    """
-else:
-    bg_app = "#f5f7fa"
-    bg_side = "#ffffff"
-    bg_card = "#ffffff"
-    border_col = "#e2e8f0"
-    txt_main = "#0f172a"
-    txt_sub = "#64748b"
-    btn_sec_bg = "#f1f5f9"
-    btn_sec_hover = "#e2e8f0"
-    grid_col = "#e2e8f0"
-    centroid_col = "#0f172a"
-    df_css = """
-        --gdg-bg-cell: #ffffff;
-        --gdg-bg-cell-medium: #f8fafc;
-        --gdg-bg-header: #f1f5f9;
-        --gdg-bg-header-has-focus: #e2e8f0;
-        --gdg-bg-header-hovered: #e2e8f0;
-        --gdg-text-dark: #0f172a;
-        --gdg-text-medium: #334155;
-        --gdg-text-light: #64748b;
-        --gdg-text-header: #0f172a;
-        --gdg-border-color: #e2e8f0;
-        --gdg-horizontal-border-color: #e2e8f0;
-    """
-
-st.markdown(
-    f"""
-    <style>
-    .stApp {{
-        background-color: {bg_app};
-        color: {txt_main};
-    }}
-    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label {{
-        color: {txt_main};
-    }}
-    [data-testid="stSidebar"] {{
-        background-color: {bg_side};
-        border-right: 1px solid {border_col};
-    }}
-    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label {{
-        color: {txt_main};
-    }}
-    [data-testid="stSidebar"] button[kind="secondary"] {{
-        background-color: {btn_sec_bg};
-        color: {txt_main};
-        border: 1px solid {border_col};
-        border-radius: 8px;
-        justify-content: flex-start;
-        font-weight: 500;
-        padding: 0.55rem 0.9rem;
-    }}
-    [data-testid="stSidebar"] button[kind="secondary"]:hover {{
-        background-color: {btn_sec_hover};
-        border-color: #3874ff;
-    }}
-    [data-testid="stSidebar"] button[kind="primary"] {{
-        background-color: #3874ff;
-        color: #ffffff;
-        border: 1px solid #3874ff;
-        border-radius: 8px;
-        justify-content: flex-start;
-        font-weight: 600;
-        padding: 0.55rem 0.9rem;
-    }}
-    [data-testid="stDataFrame"] {{
-        {df_css}
-    }}
-    .brand-title {{
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: {txt_main};
-    }}
-    .brand-title span {{
-        color: #3874ff;
-    }}
-    .brand-sub {{
-        font-size: 0.78rem;
-        color: {txt_sub};
-        margin-bottom: 0.8rem;
-    }}
-    .nav-label {{
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: {txt_sub};
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        margin: 1rem 0 0.45rem 0;
-    }}
-    .kpi-card {{
-        background-color: {bg_card};
-        border: 1px solid {border_col};
-        border-radius: 10px;
-        padding: 1rem 1.2rem;
-        margin-bottom: 0.8rem;
-    }}
-    .kpi-title {{
-        font-size: 0.76rem;
-        color: {txt_sub};
-        font-weight: 600;
-    }}
-    .kpi-value {{
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: {txt_main};
-        margin: 0.25rem 0;
-    }}
-    .kpi-badge {{
-        display: inline-block;
-        padding: 2px 8px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        border-radius: 6px;
-        background: rgba(56, 116, 255, 0.14);
-        color: #3874ff;
-    }}
-    .kpi-badge.green {{
-        background: rgba(37, 176, 3, 0.14);
-        color: #25b003;
-    }}
-    .kpi-badge.orange {{
-        background: rgba(255, 107, 0, 0.14);
-        color: #ff6b00;
-    }}
-    .card-title {{
-        font-size: 1rem;
-        font-weight: 700;
-        color: {txt_main};
-    }}
-    .card-sub {{
-        font-size: 0.78rem;
-        color: {txt_sub};
-        margin-bottom: 0.5rem;
-    }}
-    .block-container {{
-        padding-top: 1.4rem;
-        padding-bottom: 2rem;
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-
-def render_kpi(title, value, badge, color=""):
-    st.markdown(
-        f'<div class="kpi-card">'
-        f'<div class="kpi-title">{title}</div>'
-        f'<div class="kpi-value">{value}</div>'
-        f'<span class="kpi-badge {color}">{badge}</span>'
-        f'</div>',
-        unsafe_allow_html=True,
-    )
-
-
-def style_fig(fig, show_legend=True):
-    fig.update_layout(
-        margin=dict(l=10, r=10, t=15, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color=txt_main),
-        showlegend=show_legend,
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-        ),
-    )
-    fig.update_xaxes(gridcolor=grid_col, zerolinecolor=grid_col)
-    fig.update_yaxes(gridcolor=grid_col, zerolinecolor=grid_col)
-    return fig
-
 
 if not selected:
     st.warning("Pilih minimal satu kluster pada filter di sidebar.")
@@ -323,10 +286,10 @@ if menu == "Dashboard Overview":
                     y=c_pca[:, 1],
                     mode="markers+text",
                     marker=dict(
-                        color=centroid_col,
+                        color="#ffffff",
                         size=12,
                         symbol="x",
-                        line=dict(width=2, color=bg_card),
+                        line=dict(width=2, color="#141824"),
                     ),
                     text=[f"C{i}" for i in range(len(c_pca))],
                     textposition="top center",
