@@ -1,3 +1,4 @@
+import time
 import joblib
 import pandas as pd
 import plotly.express as px
@@ -16,22 +17,8 @@ PALETTE = ["#ff6b00", "#3874ff", "#25b003", "#e5780b", "#854fff"]
 
 if "menu" not in st.session_state:
     st.session_state.menu = "Dashboard Overview"
-
-
-@st.cache_data
-def load_data():
-    return pd.read_csv("hasil_clustering.csv")
-
-
-@st.cache_resource
-def load_artifacts():
-    return joblib.load("cluster_artifacts.joblib")
-
-
-df = load_data()
-art = load_artifacts()
-kmeans = art["kmeans"]
-pca = art["pca"]
+if "show_skeleton" not in st.session_state:
+    st.session_state.show_skeleton = True
 
 st.markdown(
     """
@@ -156,10 +143,67 @@ st.markdown(
         padding-top: 1.4rem;
         padding-bottom: 2rem;
     }
+
+    /* --- SKELETON SHIMMER ANIMATION --- */
+    @keyframes shimmer {
+        0% { background-position: -600px 0; }
+        100% { background-position: 600px 0; }
+    }
+    .skel-box {
+        background: linear-gradient(90deg, #1a2030 25%, #262f47 50%, #1a2030 75%);
+        background-size: 1200px 100%;
+        animation: shimmer 1.4s infinite linear;
+        border-radius: 6px;
+    }
+    .skel-card {
+        background-color: #141824;
+        border: 1px solid #242b3d;
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.8rem;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def render_skeleton():
+    st.markdown(
+        '<div class="skel-box" style="width:240px;height:28px;margin-bottom:8px;"></div>'
+        '<div class="skel-box" style="width:420px;height:14px;margin-bottom:20px;"></div>',
+        unsafe_allow_html=True,
+    )
+    s_cols = st.columns(4)
+    for col in s_cols:
+        with col:
+            st.markdown(
+                '<div class="skel-card">'
+                '<div class="skel-box" style="width:55%;height:12px;margin-bottom:12px;"></div>'
+                '<div class="skel-box" style="width:75%;height:28px;margin-bottom:12px;"></div>'
+                '<div class="skel-box" style="width:45%;height:18px;"></div>'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+    c_left, c_right = st.columns([1.65, 1])
+    with c_left:
+        st.markdown(
+            '<div class="skel-card">'
+            '<div class="skel-box" style="width:40%;height:16px;margin-bottom:8px;"></div>'
+            '<div class="skel-box" style="width:65%;height:12px;margin-bottom:16px;"></div>'
+            '<div class="skel-box" style="width:100%;height:310px;"></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    with c_right:
+        st.markdown(
+            '<div class="skel-card">'
+            '<div class="skel-box" style="width:50%;height:16px;margin-bottom:8px;"></div>'
+            '<div class="skel-box" style="width:70%;height:12px;margin-bottom:16px;"></div>'
+            '<div class="skel-box" style="width:100%;height:310px;"></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_kpi(title, value, badge, color=""):
@@ -193,6 +237,17 @@ def style_fig(fig, show_legend=True):
     return fig
 
 
+@st.cache_data(show_spinner=False)
+def load_data():
+    return pd.read_csv("hasil_clustering.csv")
+
+
+@st.cache_resource(show_spinner=False)
+def load_artifacts():
+    return joblib.load("cluster_artifacts.joblib")
+
+
+# --- SIDEBAR NAVIGASI ---
 with st.sidebar:
     st.markdown(
         '<div class="brand-title">Machine <span>Learning</span></div>',
@@ -219,8 +274,21 @@ with st.sidebar:
             use_container_width=True,
         ):
             st.session_state.menu = label
+            st.session_state.show_skeleton = True
             st.rerun()
 
+# --- WADAH SKELETON LOADER ---
+skeleton_holder = st.empty()
+if st.session_state.show_skeleton:
+    with skeleton_holder.container():
+        render_skeleton()
+
+df = load_data()
+art = load_artifacts()
+kmeans = art["kmeans"]
+pca = art["pca"]
+
+with st.sidebar:
     st.markdown('<div class="nav-label">Filter Kluster</div>', unsafe_allow_html=True)
     clusters = sorted(df["Cluster"].unique().tolist())
     selected = st.multiselect(
@@ -230,6 +298,11 @@ with st.sidebar:
         format_func=lambda x: f"Kluster {x}",
         label_visibility="collapsed",
     )
+
+if st.session_state.show_skeleton:
+    time.sleep(0.45)
+    skeleton_holder.empty()
+    st.session_state.show_skeleton = False
 
 if not selected:
     st.warning("Pilih minimal satu kluster pada filter di sidebar.")
